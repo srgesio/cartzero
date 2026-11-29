@@ -19,15 +19,29 @@ beforeAll(async () => {
 });
 
 test("Post to api/v1/migrations should return 200", async () => {
-  const response = await fetch(`${baseUrl}/api/v1/migrations`, {
+  const beforeMigrateResponse = await fetch(`${baseUrl}/api/v1/migrations`, {
     method: "POST",
   });
 
-  expect(response.status).toBe(200);
+  expect(beforeMigrateResponse.status).toBe(201);
 
-  const responseBody = await response.json();
+  const beforeMigrateResponseBody = await beforeMigrateResponse.json();
 
-  expect(Array.isArray(responseBody)).toBe(true);
-  expect(responseBody.length).toBe(0);
-  console.log("body post==>", responseBody);
+  expect(beforeMigrateResponseBody.applied).toBeDefined();
+
+  expect(Array.isArray(beforeMigrateResponseBody.applied)).toBe(true);
+  expect(beforeMigrateResponseBody.applied.length).toBeGreaterThan(0);
+
+  const afterMigrateResponse = await fetch(`${baseUrl}/api/v1/migrations`, {
+    method: "POST",
+  });
+
+  expect(afterMigrateResponse.status).toBe(200);
+
+  const afterMigrateResponseBody = await afterMigrateResponse.json();
+
+  expect(afterMigrateResponseBody.applied).toBeDefined();
+
+  expect(Array.isArray(afterMigrateResponseBody.applied)).toBe(true);
+  expect(afterMigrateResponseBody.applied.length).toBe(0);
 });

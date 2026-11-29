@@ -1,7 +1,4 @@
-import {
-  migrationRunner,
-  runMigrations,
-} from "@cartzero/database/migrationRunner";
+import { migrationRunner } from "@cartzero/database/migrationRunner";
 
 const handleError = (error: unknown): Response =>
   Response.json(
@@ -29,11 +26,17 @@ export const getMigrations = async (): Promise<Response> => {
 
 export const applyMigrations = async (): Promise<Response> => {
   try {
+    const result = await migrationRunner.run();
+
     return Response.json(
-      (await migrationRunner.run()).status.filter(
-        (migration) => migration.state === "pending",
-      ),
-      { status: 200 },
+      {
+        applied: result.applied,
+        pending: result.status.filter(
+          (migration) => migration.state === "pending",
+        ),
+        status: result.status,
+      },
+      { status: result.applied.length > 0 ? 201 : 200 },
     );
   } catch (error) {
     return handleError(error);
