@@ -2,19 +2,28 @@ import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const sourceDefault = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "migrations",
+);
 
-export const defaultMigrationsFolder = resolve(packageRoot, "migrations");
+const defaultCandidates = [
+  resolve(process.cwd(), "packages/database/migrations"),
+  resolve(process.cwd(), "migrations"),
+  sourceDefault,
+];
 
 export const getMigrationsFolder = (override?: string): string => {
-	const configured = override ?? process.env.MIGRATIONS_FOLDER;
-	const folder = configured ? resolve(configured) : defaultMigrationsFolder;
+  const configured = override ?? process.env.MIGRATIONS_FOLDER;
+  const candidates = configured ? [resolve(configured)] : defaultCandidates;
+  const folder = candidates.find((candidate) => existsSync(candidate));
 
-	if (!existsSync(folder)) {
-		throw new Error(
-			`Pasta de migrations não encontrada: ${folder}. Defina MIGRATIONS_FOLDER.`,
-		);
-	}
+  if (!folder) {
+    throw new Error(
+      `Pasta de migrations não encontrada. Procurei em: ${candidates.join(", ")}. Defina MIGRATIONS_FOLDER.`,
+    );
+  }
 
-	return folder;
+  return folder;
 };
