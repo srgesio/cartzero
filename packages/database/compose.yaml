@@ -1,6 +1,7 @@
 services:
   database:
     image: "postgres:19rc2-alpine3.24"
+    container_name: cartzero_database
     env_file:
       - ../../.env
     ports:
