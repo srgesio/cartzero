@@ -7,7 +7,7 @@ export default function Home() {
         <div className="flex flex-col h-full gap-4 items-center justify-center">
           <LogoConstruction className="w-full" />
           <h1 className="text-2xl md:text-4xl text-card-foreground font-secondary font-light">
-            Página em construção!
+            Página ainda em construção!
           </h1>
 
           <p className="text-card-foreground max-w-2xl text-center text-base font-secondary font-light">

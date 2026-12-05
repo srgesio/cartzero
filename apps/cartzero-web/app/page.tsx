@@ -7,7 +7,7 @@ export default function Home() {
         <div className="flex flex-col h-full items-center justify-center">
           <LogoConstruction className="w-full" />
           <h1 className="text-2xl md:text-4xl font-secondary font-light">
-            Página em construção!
+            Página ainda em construção!
           </h1>
         </div>
         <div className="flex items-center justify-end">
