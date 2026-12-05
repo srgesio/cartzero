@@ -1,4 +1,9 @@
-import { test, expect } from "vitest";
+import { test, expect, beforeAll } from "vitest";
+import { waitForAllServices } from "../../../../utils";
+
+beforeAll(async () => {
+  await waitForAllServices();
+});
 
 const baseUrl = process.env.CARTZERO_ADMIN_URL || "http://localhost:3001";
 
