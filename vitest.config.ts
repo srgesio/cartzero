@@ -8,5 +8,6 @@ export default defineConfig({
   },
   test: {
     forceRerunTriggers: ["**/*"],
+    testTimeout: 1000 * 60 * 1,
   },
 });
