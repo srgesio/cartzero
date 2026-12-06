@@ -9,7 +9,7 @@ export function checkPostgres() {
         checkPostgres();
         return;
       }
-      process.stdout.write("\n\n🟢 Postgres está aceitando conexões!\n");
+      process.stdout.write("\n🟢 Postgres está aceitando conexões!\n\n");
     },
   );
 }
