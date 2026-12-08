@@ -1,23 +1,23 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "tui",
+  "globalEnv": [
+    "BLOG_URL",
+    "CARTZERO_ADMIN_URL",
+    "INTERNAL_CONFIG",
+    "DATABASE_URL",
+    "POSTGRES_HOST",
+    "POSTGRES_USER",
+    "POSTGRES_PORT",
+    "POSTGRES_PASSWORD",
+    "POSTGRES_DB",
+    "NODE_ENV",
+    "MIGRATIONS_FOLDER"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "env": [
-        "BLOG_URL",
-        "CARTZERO_ADMIN_URL",
-        "INTERNAL_CONFIG",
-        "DATABASE_URL",
-        "POSTGRES_HOST",
-        "POSTGRES_USER",
-        "POSTGRES_PORT",
-        "POSTGRES_PASSWORD",
-        "POSTGRES_DB",
-        "NODE_ENV",
-        "MIGRATIONS_FOLDER"
-      ],
       "outputs": [".next/**", "!.next/cache/**"]
     },
     "check-types": {

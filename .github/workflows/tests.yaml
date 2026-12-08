@@ -1,0 +1,24 @@
+name: Automated Tests
+
+on: pull_request
+
+jobs:
+  vitest:
+    name: Vitest Ubuntu
+    runs-on: ubuntu-latest
+    env:
+      CARTZERO_ADMIN_URL: http://localhost:3001
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: local_user
+      POSTGRES_PASSWORD: local_password
+      POSTGRES_DB: local_db
+      DATABASE_URL: postgres://local_user:local_password@localhost:5432/local_db
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+      - run: pnpm install --frozen-lockfile
+      - name: Criar .env para o CI
+        run: cp .env.example .env
+      - run: node --version
+      - run: pnpm test
