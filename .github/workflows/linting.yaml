@@ -1,0 +1,16 @@
+name: Linting
+
+on: pull_request
+
+jobs:
+  prettier:
+    name: Prettier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+      - run: pnpm install --frozen-lockfile
+      - name: Criar .env para o CI
+        run: cp .env.example .env
+      - run: node --version
+      - run: pnpm lint:prettier:check
