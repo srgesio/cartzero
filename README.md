@@ -51,8 +51,8 @@ Localizados em `packages/`:
 
 Rotas versionadas em `apps/cartzero-admin/app/api`:
 
-| Método | Rota             | Descrição                                              |
-| ------ | ---------------- | ------------------------------------------------------ |
+| Método | Rota             | Descrição                                                                 |
+| ------ | ---------------- | ------------------------------------------------------------------------- |
 | `GET`  | `/api/v1/status` | Verifica a disponibilidade da API. Retorna `200` e `{ "message": "ok" }`. |
 
 ## Stack
