@@ -1,14 +1,14 @@
 export type MigrationOptions = {
-	migrationsFolder?: string;
+  migrationsFolder?: string;
 };
 
 export type MigrationStatus = {
-	name: string;
-	state: "applied" | "pending";
-	appliedAt: string | null;
+  name: string;
+  state: "applied" | "pending";
+  appliedAt: string | null;
 };
 
 export type MigrationRunResult = {
-	applied: string[];
-	status: MigrationStatus[];
+  applied: string[];
+  status: MigrationStatus[];
 };
