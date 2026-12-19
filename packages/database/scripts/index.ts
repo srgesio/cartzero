@@ -3,7 +3,7 @@ import { exec } from "node:child_process";
 export function checkPostgres() {
   exec(
     "docker exec cartzero_database pg_isready --host localhost",
-    (error, stdout, stderr) => {
+    (_, stdout) => {
       if (stdout.search("accepting connections") === -1) {
         process.stdout.write(".");
         checkPostgres();

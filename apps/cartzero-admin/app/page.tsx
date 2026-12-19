@@ -21,6 +21,7 @@ export default function Home() {
           </p>
         </div>
         <div className="flex justify-end">
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/" className="hover:underline text-primary">
             Visitar site
           </a>
