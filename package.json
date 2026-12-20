@@ -19,7 +19,9 @@
     "check": "biome check .",
     "migration:create": "pnpm --filter @cartzero/database exec drizzle-kit generate",
     "migration:up": "pnpm --filter @cartzero/database exec drizzle-kit up",
-    "wait-for-postgres": "pnpm --filter @cartzero/database exec tsx ./scripts/index.ts"
+    "wait-for-postgres": "pnpm --filter @cartzero/database exec tsx ./scripts/index.ts",
+    "prepare": "husky",
+    "commit": "cz"
   },
   "keywords": [],
   "author": "",
@@ -41,11 +43,14 @@
     "@types/pg": "^8.23.1",
     "@vitest/eslint-plugin": "^1.6.28",
     "async-retry": "^1.3.3",
+    "commitizen": "^6.1.0",
     "concurrently": "^10.1.0",
+    "cz-conventional-changelog": "6.1.3",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
     "prettier": "^3.9.10",
     "tsx": "^4.23.15",
     "turbo": "^2.7.3",
@@ -60,5 +65,10 @@
     "dotenv": "^18.0.10",
     "drizzle-orm": "1.0.0-rc.6",
     "pg": "^8.23.1"
+  },
+  "config": {
+    "commitizen": {
+      "path": "./node_modules/cz-conventional-changelog"
+    }
   }
 }

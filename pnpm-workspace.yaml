@@ -12,3 +12,4 @@ overrides:
 permissions:
   drizzle-kit:
     skills: false
+ignoreWorkspaceRootCheck: true
