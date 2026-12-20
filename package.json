@@ -19,7 +19,8 @@
     "check": "biome check .",
     "migration:create": "pnpm --filter @cartzero/database exec drizzle-kit generate",
     "migration:up": "pnpm --filter @cartzero/database exec drizzle-kit up",
-    "wait-for-postgres": "pnpm --filter @cartzero/database exec tsx ./scripts/index.ts"
+    "wait-for-postgres": "pnpm --filter @cartzero/database exec tsx ./scripts/index.ts",
+    "prepare": "husky"
   },
   "keywords": [],
   "author": "",
@@ -46,6 +47,7 @@
     "eslint-config-next": "^16.5.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
     "prettier": "^3.9.10",
     "tsx": "^4.23.15",
     "turbo": "^2.7.3",
