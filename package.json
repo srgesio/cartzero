@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "pnpm services:up && pnpm services:wait:database && pnpm run migrations:up && turbo run dev",
     "test": "pnpm services:up && concurrently --names next,test --hide next -k -s command-test \"turbo run dev\" \"vitest --fileParallelism=false\"",
+    "posttest": "pnpm services:stop",
     "test:watch": "vitest watch --fileParallelism=false",
     "build": "turbo run build",
     "services:up": "docker compose -f ./packages/database/compose.yaml up -d",
