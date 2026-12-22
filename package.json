@@ -4,9 +4,9 @@
   "description": "Ecommerce admin platform and pages without real finance transactions",
   "scripts": {
     "dev": "pnpm services:up && pnpm services:wait:database && pnpm run migrations:up && turbo run dev",
-    "test": "pnpm services:up && concurrently --names next,test --hide next -k -s command-test \"turbo run dev\" \"vitest --fileParallelism=false\"",
+    "test": "pnpm services:up && concurrently --names next,test --hide next -k -s command-test \"turbo run dev\" \"vitest --fileParallelism=false --reporter=tree\"",
     "posttest": "pnpm services:stop",
-    "test:watch": "vitest watch --fileParallelism=false",
+    "test:watch": "vitest watch --fileParallelism=false --reporter=tree",
     "build": "turbo run build",
     "services:up": "docker compose -f ./packages/database/compose.yaml up -d",
     "services:down": "docker compose -f ./packages/database/compose.yaml down",
