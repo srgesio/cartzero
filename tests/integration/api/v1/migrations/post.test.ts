@@ -1,19 +1,11 @@
 import { test, expect, beforeAll, describe } from "vitest";
-import { connection } from "@cartzero/database";
-import { waitForAllServices } from "../../../../utils";
-
-const { db } = connection;
+import { waitForAllServices, clearDatabase } from "../../../../utils";
 
 const baseUrl = process.env.CARTZERO_ADMIN_URL || "http://localhost:3001";
 
 beforeAll(async () => {
   await waitForAllServices();
-  await db.execute(`
-    drop schema public cascade;
-    create schema public;
-    drop schema if exists drizzle cascade;
-    create schema drizzle;
-    `);
+  await clearDatabase();
 });
 
 describe("POST /api/v1/migrations", () => {

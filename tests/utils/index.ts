@@ -1,5 +1,6 @@
 import retry from "async-retry";
-
+import { connection } from "@cartzero/database";
+const { db } = connection;
 export async function waitForAllServices() {
   await waitForWebServer();
 
@@ -18,6 +19,16 @@ export async function waitForAllServices() {
   }
 }
 
+export async function clearDatabase() {
+  await db.execute(`
+    drop schema public cascade;
+    create schema public;
+    drop schema if exists drizzle cascade;
+    create schema drizzle;
+    `);
+}
+
 export default {
   waitForAllServices,
+  clearDatabase,
 };
