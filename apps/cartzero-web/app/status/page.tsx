@@ -14,7 +14,7 @@ export default async function StatusPage() {
         <h1 className="text-2xl font-extrabold font-secondary">
           Status do Sistema
         </h1>
-        <div className="h-full p-4 flex">
+        <div className="h-full flex flex-col gap-4">
           <Suspense fallback={<div>Carregando...</div>}>
             <StatusViewer initialStatus={statusResponse} />
           </Suspense>

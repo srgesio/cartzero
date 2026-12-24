@@ -12,4 +12,6 @@ overrides:
 permissions:
   drizzle-kit:
     skills: false
+  ultracite:
+    skills: false
 ignoreWorkspaceRootCheck: true

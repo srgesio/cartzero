@@ -1,40 +1,54 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import useSWR from "swr";
+import { DatabaseStatus } from "./database-status";
+import { UpdatedAt } from "./updated-at";
 
-export function StatusViewer({ initialStatus }: { initialStatus: unknown }) {
-  const preRef = useRef<HTMLPreElement>(null);
+type DatabaseStatusData = {
+  version: string;
+  maxConnections: number;
+  openedConnections: number;
+};
 
-  useEffect(() => {
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
+export type StatusResponse = {
+  updatedAt: string;
+  dependencies: {
+    database: DatabaseStatusData;
+  };
+};
 
-    const poll = async () => {
-      try {
-        const response = await fetch("/admin/api/v1/status", {
-          signal: controller.signal,
-          cache: "no-store",
-        });
-        if (response.ok && preRef.current) {
-          const data = await response.json();
-          // Atualiza diretamente o nó do DOM: não dispara re-render do React
-          preRef.current.textContent = JSON.stringify(data, null, 2);
-        }
-      } catch {
-        // ignora abort no unmount ou erro transitório de rede
-      }
+const fetcher = async (url: string): Promise<StatusResponse> => {
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error("Failed to fetch status");
+  }
+  return response.json();
+};
 
-      if (!controller.signal.aborted) {
-        timer = setTimeout(poll, 1000);
-      }
-    };
+export function StatusViewer({
+  initialStatus,
+}: {
+  initialStatus: StatusResponse;
+}) {
+  const { data, isLoading } = useSWR<StatusResponse>(
+    "/admin/api/v1/status",
+    fetcher,
+    {
+      fallbackData: initialStatus,
+      refreshInterval: 1000,
+    },
+  );
 
-    timer = setTimeout(poll, 1000);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, []);
+  if (isLoading) return <div>Carregando...</div>;
 
-  return <pre ref={preRef}>{JSON.stringify(initialStatus, null, 2)}</pre>;
+  if (!data) return null;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <UpdatedAt updatedAt={data.updatedAt} />
+      <div className="grid gap-4">
+        <DatabaseStatus database={data.dependencies.database} />
+      </div>
+    </div>
+  );
 }
