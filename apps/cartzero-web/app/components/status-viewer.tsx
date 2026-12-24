@@ -5,15 +5,15 @@ import { DatabaseStatus } from "./database-status";
 import { UpdatedAt } from "./updated-at";
 
 type DatabaseStatusData = {
-  version: string;
-  maxConnections: number;
-  openedConnections: number;
+  version?: string;
+  maxConnections?: number;
+  openedConnections?: number;
 };
 
 export type StatusResponse = {
-  updatedAt: string;
-  dependencies: {
-    database: DatabaseStatusData;
+  updatedAt?: string;
+  dependencies?: {
+    database?: DatabaseStatusData;
   };
 };
 
@@ -28,26 +28,20 @@ const fetcher = async (url: string): Promise<StatusResponse> => {
 export function StatusViewer({
   initialStatus,
 }: {
-  initialStatus: StatusResponse;
+  initialStatus?: StatusResponse;
 }) {
-  const { data, isLoading } = useSWR<StatusResponse>(
-    "/admin/api/v1/status",
-    fetcher,
-    {
-      fallbackData: initialStatus,
-      refreshInterval: 1000,
-    },
-  );
+  const { data } = useSWR<StatusResponse>("/admin/api/v1/status", fetcher, {
+    fallbackData: initialStatus,
+    refreshInterval: 1000,
+  });
 
-  if (isLoading) return <div>Carregando...</div>;
-
-  if (!data) return null;
+  const status = data ?? initialStatus;
 
   return (
     <div className="flex flex-col gap-4">
-      <UpdatedAt updatedAt={data.updatedAt} />
+      <UpdatedAt updatedAt={status?.updatedAt} />
       <div className="grid gap-4">
-        <DatabaseStatus database={data.dependencies.database} />
+        <DatabaseStatus database={status?.dependencies?.database} />
       </div>
     </div>
   );
