@@ -1,4 +1,4 @@
-type StandardErrorType = {
+type BaseErrorOptions = {
   message: string;
   action: string;
   statusCode: number;
@@ -6,9 +6,8 @@ type StandardErrorType = {
   cause: unknown;
 };
 
-type InternalServerErrorType = Partial<StandardErrorType> & {
-  cause: unknown;
-};
+type InternalServerErrorOptions = Partial<BaseErrorOptions> &
+  Required<Pick<BaseErrorOptions, "cause">>;
 
 export class InternalServerError extends Error {
   action: string;
@@ -19,7 +18,7 @@ export class InternalServerError extends Error {
     name = "InternalServerError",
     action = "Fale com o suporte.",
     statusCode = 500,
-  }: InternalServerErrorType) {
+  }: InternalServerErrorOptions) {
     super("Um erro interno não esperado aconteceu.", {
       cause,
     });
