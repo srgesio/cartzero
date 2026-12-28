@@ -408,6 +408,9 @@ importers:
       '@cartzero/database':
         specifier: workspace:*
         version: link:../database
+      '@cartzero/lib':
+        specifier: workspace:*
+        version: link:../lib
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1

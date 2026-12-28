@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "@cartzero/database": "workspace:*",
+    "@cartzero/lib": "workspace:*",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "1.0.0-rc.6",
     "tsx": "^4.23.15",
