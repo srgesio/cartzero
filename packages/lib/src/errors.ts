@@ -1,9 +1,9 @@
 type BaseErrorOptions = {
-  message: string;
-  action: string;
-  statusCode: number;
-  name: string;
-  cause: unknown;
+  message?: string;
+  action?: string;
+  statusCode?: number;
+  name?: string;
+  cause?: unknown;
 };
 
 type InternalServerErrorOptions = Partial<BaseErrorOptions> &
@@ -26,6 +26,26 @@ export class InternalServerError extends Error {
     this.name = name;
     this.action = action;
     this.statusCode = statusCode;
+  }
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      action: this.action,
+      statusCode: this.statusCode,
+    };
+  }
+}
+export class MethodNotAllowedError extends Error {
+  action: string;
+  statusCode: number;
+
+  constructor() {
+    super("Método não permitido para esse recurso.");
+
+    this.name = "MethodNotAllowed";
+    this.action = "Verifique se método HTTP é válido para esse recurso.";
+    this.statusCode = 405;
   }
   toJSON() {
     return {
