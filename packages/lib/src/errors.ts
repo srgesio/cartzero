@@ -8,6 +8,8 @@ type BaseErrorOptions = {
 
 type InternalServerErrorOptions = Partial<BaseErrorOptions> &
   Required<Pick<BaseErrorOptions, "cause">>;
+type ServiceErrorOptions = Partial<BaseErrorOptions> &
+  Required<Pick<BaseErrorOptions, "cause">>;
 
 export class InternalServerError extends Error {
   action: string;
@@ -20,6 +22,34 @@ export class InternalServerError extends Error {
     statusCode = 500,
   }: InternalServerErrorOptions) {
     super("Um erro interno não esperado aconteceu.", {
+      cause,
+    });
+
+    this.name = name;
+    this.action = action;
+    this.statusCode = statusCode;
+  }
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      action: this.action,
+      statusCode: this.statusCode,
+    };
+  }
+}
+export class ServiceError extends Error {
+  action: string;
+  statusCode: number;
+
+  constructor({
+    cause,
+    message = "Serviço indiponível no momento.",
+    name = "ServiceError",
+    action = "Tente novamente mais tarde.",
+    statusCode = 503,
+  }: ServiceErrorOptions) {
+    super(message, {
       cause,
     });
 
