@@ -1,25 +1,31 @@
+import { ServiceError } from "@cartzero/lib";
 import { migrationRunner } from "@cartzero/database/migrationRunner";
 
-export const getMigrations = async (): Promise<Response> => {
-  return Response.json(
-    (await migrationRunner.getStatus()).filter(
+export const getMigrations = async () => {
+  try {
+    return (await migrationRunner.getStatus()).filter(
       (migration) => migration.state === "pending",
-    ),
-    { status: 200 },
-  );
+    );
+  } catch (error) {
+    throw new ServiceError({
+      cause: error,
+    });
+  }
 };
 
-export const applyMigrations = async (): Promise<Response> => {
-  const result = await migrationRunner.run();
+export const applyMigrations = async () => {
+  try {
+    const result = await migrationRunner.run();
 
-  return Response.json(
-    {
+    return {
       applied: result.applied,
       pending: result.status.filter(
         (migration) => migration.state === "pending",
       ),
-      status: result.status,
-    },
-    { status: result.applied.length > 0 ? 201 : 200 },
-  );
+    };
+  } catch (error) {
+    throw new ServiceError({
+      cause: error,
+    });
+  }
 };
