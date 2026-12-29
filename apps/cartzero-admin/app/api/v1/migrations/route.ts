@@ -1,9 +1,8 @@
-import { applyMigrations, getMigrations } from "@cartzero/server";
+import {
+  applyMigrations,
+  getMigrations,
+  createHandler,
+} from "@cartzero/server";
 
-export async function GET() {
-  return await getMigrations();
-}
-
-export async function POST() {
-  return await applyMigrations();
-}
+export const GET = createHandler(getMigrations);
+export const POST = createHandler(applyMigrations);

@@ -9,6 +9,7 @@
     "./scripts": "./scripts/index.ts"
   },
   "dependencies": {
+    "@cartzero/lib": "workspace:*",
     "dotenv": "^18.0.10",
     "dotenv-expand": "^1000.0.0",
     "pg": "^8.23.1"
