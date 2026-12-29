@@ -1,5 +1,5 @@
 import { connection } from "@cartzero/database";
-import { InternalServerError } from "@cartzero/lib";
+import { handleGenericError } from "../../../http/handle-errors";
 import { eq, count } from "drizzle-orm";
 const { db, dbActivity } = connection;
 
@@ -36,11 +36,6 @@ export async function getApiStatus() {
     };
     return Response.json({ ...apiStatusResponse }, { status: 200 });
   } catch (error) {
-    const errorObject = new InternalServerError({
-      cause: error,
-    });
-    console.log("/n Erro novo:");
-    console.error(errorObject);
-    return Response.json(errorObject, { status: 500 });
+    return handleGenericError(error);
   }
 }

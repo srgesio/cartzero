@@ -1,11 +1,9 @@
-import { getApiStatus } from "@cartzero/server";
+import { getApiStatus, createHandler } from "@cartzero/server";
 import { MethodNotAllowedError } from "@cartzero/lib";
 
-export async function GET() {
-  return await getApiStatus();
-}
+export const GET = createHandler(getApiStatus);
 
-export async function POST() {
+export const POST = createHandler(async () => {
   const error = new MethodNotAllowedError();
   return Response.json(error, { status: error.statusCode });
-}
+});
