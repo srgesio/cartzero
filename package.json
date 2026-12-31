@@ -12,7 +12,7 @@
     "services:down": "docker compose -f ./packages/database/compose.yaml down",
     "services:stop": "docker compose -f ./packages/database/compose.yaml stop",
     "services:wait:database": "pnpm --filter @cartzero/database exec tsx ./scripts/index.ts",
-    "migrations:create": "pnpm --filter @cartzero/database exec drizzle-kit generate",
+    "migrations:create": "pnpm --filter @cartzero/database exec drizzle-kit generate --name",
     "migrations:up": "pnpm --filter @cartzero/database exec drizzle-kit up",
     "check-types": "turbo run check-types",
     "lint": "biome lint .",
