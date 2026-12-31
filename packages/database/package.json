@@ -6,7 +6,8 @@
     "./compose.yaml": "./compose.yaml",
     ".": "./index.ts",
     "./migrationRunner": "./migrationRunner/index.ts",
-    "./scripts": "./scripts/index.ts"
+    "./scripts": "./scripts/index.ts",
+    "./schema": "./schema/index.ts"
   },
   "dependencies": {
     "@cartzero/lib": "workspace:*",
