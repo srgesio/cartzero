@@ -2,7 +2,7 @@ import { connection } from "@cartzero/database";
 import { usersTable } from "@cartzero/database/schema";
 import { eq, sql, SQL } from "drizzle-orm";
 import { AnyPgColumn } from "drizzle-orm/pg-core";
-import { ValidationError } from "@cartzero/lib";
+import { ValidationError, NotFoundError } from "@cartzero/lib";
 const { db } = connection;
 
 type UserCreateInputValues = {
@@ -62,9 +62,32 @@ export async function createUser(userInputValues: UserCreateInputValues) {
     }
   }
 
-  function lower(email: AnyPgColumn): SQL {
-    return sql`lower(${email})`;
-  }
-
   return userCreated;
+}
+
+export async function findUserByUsername(
+  usernameInput: UserCreateInputValues["username"],
+) {
+  async function runSelectUserByUsernameQuery(
+    username: UserCreateInputValues["username"],
+  ) {
+    const result = await db
+      .select()
+      .from(usersTable)
+      .where(eq(lower(usersTable.username), username.toLowerCase()))
+      .limit(1);
+
+    if (result.length === 0) {
+      throw new NotFoundError({
+        message: "O username informado não foi encontrado no sistema.",
+        action: "Verifique se o username está digitado corretamente.",
+      });
+    }
+    return result[0];
+  }
+  return await runSelectUserByUsernameQuery(usernameInput);
+}
+
+function lower(value: AnyPgColumn): SQL {
+  return sql`lower(${value})`;
 }
