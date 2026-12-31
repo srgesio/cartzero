@@ -45,5 +45,101 @@ describe("POST /api/v1/users", () => {
       expect(Date.parse(responseBody.createdAt)).not.toBeNaN();
       expect(Date.parse(responseBody.updatedAt)).not.toBeNaN();
     });
+
+    test("With duplicated 'email'", async () => {
+      const firstResponse = await fetch(`${baseUrl}/api/v1/users`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: "firstduplicatedemail",
+          email: "duplicatedemail@gmail.com",
+          password: "12345",
+        }),
+      });
+      expect(firstResponse.status).toBe(201);
+
+      const firstResponseBody = await firstResponse.json();
+
+      expect(firstResponseBody).toEqual({
+        id: firstResponseBody.id,
+        username: "firstduplicatedemail",
+        email: "duplicatedemail@gmail.com",
+        password: "12345",
+        createdAt: firstResponseBody.createdAt,
+        updatedAt: firstResponseBody.updatedAt,
+      });
+
+      const secondResponse = await fetch(`${baseUrl}/api/v1/users`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: "secondduplicatedemail",
+          email: "Duplicatedemail@gmail.com",
+          password: "12345",
+        }),
+      });
+      expect(secondResponse.status).toBe(400);
+
+      const secondResponseBody = await secondResponse.json();
+
+      expect(secondResponseBody).toEqual({
+        message: "Email informado já está sendo utilizado",
+        action: "Utilize outro Email para realizar o cadastro",
+        name: "ValidationError",
+        statusCode: 400,
+      });
+    });
+
+    test("With duplicated 'username'", async () => {
+      const firstResponse = await fetch(`${baseUrl}/api/v1/users`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: "duplicatedusername",
+          email: "firstduplicatedusername@gmail.com",
+          password: "12345",
+        }),
+      });
+      expect(firstResponse.status).toBe(201);
+
+      const firstResponseBody = await firstResponse.json();
+
+      expect(firstResponseBody).toEqual({
+        id: firstResponseBody.id,
+        username: "duplicatedusername",
+        email: "firstduplicatedusername@gmail.com",
+        password: "12345",
+        createdAt: firstResponseBody.createdAt,
+        updatedAt: firstResponseBody.updatedAt,
+      });
+
+      const secondResponse = await fetch(`${baseUrl}/api/v1/users`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: "Duplicatedusername",
+          email: "secondduplicatedusername@gmail.com",
+          password: "12345",
+        }),
+      });
+      expect(secondResponse.status).toBe(400);
+
+      const secondResponseBody = await secondResponse.json();
+
+      expect(secondResponseBody).toEqual({
+        message: "Username informado já está sendo utilizado",
+        action: "Utilize outro Username para realizar o cadastro",
+        name: "ValidationError",
+        statusCode: 400,
+      });
+    });
   });
 });
