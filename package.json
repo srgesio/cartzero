@@ -76,7 +76,8 @@
     "dotenv": "18.0.10",
     "dotenv-expand": "^1000.0.0",
     "drizzle-orm": "1.0.0-rc.6",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "uuid": "^14.0.3"
   },
   "config": {
     "commitizen": {

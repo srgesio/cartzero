@@ -13,11 +13,10 @@ export type RouteHandler<
   context: RouteHandlerContext<TParams>,
 ) => Response | Promise<Response>;
 
-export const createHandler = <
-  TParams extends Record<string, string | string[]> = Record<string, never>,
->(
-  handler: RouteHandler<TParams>,
-): RouteHandler<TParams> =>
+export const createHandler =
+  <TParams extends Record<string, string | string[]> = Record<string, never>>(
+    handler: RouteHandler<TParams>,
+  ): RouteHandler<TParams> =>
   async (request, context) => {
     try {
       return await handler(request, context);
