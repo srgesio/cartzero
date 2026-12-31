@@ -1,5 +1,6 @@
 import retry from "async-retry";
 import { connection } from "@cartzero/database";
+import { applyMigrations } from "@cartzero/server";
 const { db } = connection;
 export async function waitForAllServices() {
   await waitForWebServer();
@@ -28,7 +29,12 @@ export async function clearDatabase() {
     `);
 }
 
+export async function runPendingMigrations() {
+  await applyMigrations();
+}
+
 export default {
   waitForAllServices,
   clearDatabase,
+  runPendingMigrations,
 };
