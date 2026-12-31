@@ -1,4 +1,4 @@
-import { InternalServerError } from "@cartzero/lib";
+import { InternalServerError, ValidationError } from "@cartzero/lib";
 
 export const handleGenericError = (error: unknown): Response => {
   const statusCode =
@@ -8,6 +8,10 @@ export const handleGenericError = (error: unknown): Response => {
     typeof error.statusCode === "number"
       ? error.statusCode
       : undefined;
+
+  if (error instanceof ValidationError) {
+    return Response.json(error, { status: error.statusCode });
+  }
 
   const errorObject = new InternalServerError({
     cause: error,
