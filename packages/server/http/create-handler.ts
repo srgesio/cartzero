@@ -1,17 +1,13 @@
 import { handleGenericError } from "./handle-errors";
 
-type RouteHandler<TArgs extends unknown[]> = (
-  ...args: TArgs
-) => Response | Promise<Response>;
-
-export const createHandler =
-  <TArgs extends unknown[]>(
-    handler: RouteHandler<TArgs>,
-  ): ((...args: TArgs) => Promise<Response>) =>
-  async (...args) => {
+export const createHandler = <TArgs extends unknown[]>(
+  handler: (request: Request, ...args: TArgs) => Response | Promise<Response>,
+) => {
+  return async (request: Request, ...args: TArgs) => {
     try {
-      return await handler(...args);
+      return await handler(request, ...args);
     } catch (error) {
       return handleGenericError(error);
     }
   };
+};

@@ -10,6 +10,8 @@ type InternalServerErrorOptions = Partial<BaseErrorOptions> &
   Required<Pick<BaseErrorOptions, "cause">>;
 type ServiceErrorOptions = Partial<BaseErrorOptions> &
   Required<Pick<BaseErrorOptions, "cause">>;
+type ValidationErrorOptions = Partial<BaseErrorOptions>;
+type NotFoundErrorOptions = Partial<BaseErrorOptions>;
 
 export class InternalServerError extends Error {
   action: string;
@@ -49,6 +51,62 @@ export class ServiceError extends Error {
     action = "Tente novamente mais tarde.",
     statusCode = 503,
   }: ServiceErrorOptions) {
+    super(message, {
+      cause,
+    });
+
+    this.name = name;
+    this.action = action;
+    this.statusCode = statusCode;
+  }
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      action: this.action,
+      statusCode: this.statusCode,
+    };
+  }
+}
+export class ValidationError extends Error {
+  action: string;
+  statusCode: number;
+
+  constructor({
+    cause,
+    message = "Dados inválidos.",
+    name = "ValidationError",
+    action = "Verifique os dados informados e tente novamente.",
+    statusCode = 400,
+  }: ValidationErrorOptions) {
+    super(message, {
+      cause,
+    });
+
+    this.name = name;
+    this.action = action;
+    this.statusCode = statusCode;
+  }
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      action: this.action,
+      statusCode: this.statusCode,
+    };
+  }
+}
+export class NotFoundError extends Error {
+  action: string;
+  statusCode: number;
+
+  constructor({
+    cause,
+    message = "Informação não encontrada.",
+    name = "NotFoundError",
+    action = "Verifique se os parametros enviados na consulta estão corretos.",
+    statusCode = 404,
+  }: NotFoundErrorOptions) {
     super(message, {
       cause,
     });
