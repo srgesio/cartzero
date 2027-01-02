@@ -3,6 +3,7 @@ import { usersTable } from "@cartzero/database/schema";
 import { eq, sql, SQL } from "drizzle-orm";
 import { AnyPgColumn } from "drizzle-orm/pg-core";
 import { ValidationError, NotFoundError } from "@cartzero/lib";
+import password from "./password";
 const { db } = connection;
 
 type UserCreateInputValues = {
@@ -11,9 +12,14 @@ type UserCreateInputValues = {
   password: string;
 };
 
-export async function createUser(userInputValues: UserCreateInputValues) {
-  await validateUniqueEmail(userInputValues.email);
-  await validateUniqueUsername(userInputValues.username);
+export async function createUser(
+  userInputValuesUnmodified: UserCreateInputValues,
+) {
+  await validateUniqueEmail(userInputValuesUnmodified.email);
+  await validateUniqueUsername(userInputValuesUnmodified.username);
+  const userInputValues = await convertUserToHashedPassword(
+    userInputValuesUnmodified,
+  );
 
   const userCreated = await runInsertUserQuery(userInputValues);
 
@@ -61,6 +67,15 @@ export async function createUser(userInputValues: UserCreateInputValues) {
       });
     }
   }
+  async function convertUserToHashedPassword(
+    userCreateInputValuesUnmodified: UserCreateInputValues,
+  ) {
+    const userInputValues = userCreateInputValuesUnmodified;
+    userInputValues.password = await password.hash(
+      userCreateInputValuesUnmodified.password,
+    );
+    return userInputValues;
+  }
 
   return userCreated;
 }
@@ -91,3 +106,9 @@ export async function findUserByUsername(
 function lower(value: AnyPgColumn): SQL {
   return sql`lower(${value})`;
 }
+
+const users = {
+  findUserByUsername,
+  createUser,
+};
+export default users;
