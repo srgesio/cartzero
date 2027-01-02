@@ -1,16 +1,12 @@
-import {
-  applyMigrations,
-  getMigrations,
-  createHandler,
-} from "@cartzero/server";
+import { migrations, createHandler } from "@cartzero/server";
 
 export const GET = createHandler(async () => {
-  const result = await getMigrations();
+  const result = await migrations.getMigrations();
   return Response.json(result, { status: 200 });
 });
 
 export const POST = createHandler(async () => {
-  const result = await applyMigrations();
+  const result = await migrations.applyMigrations();
 
   const migratedCount = result.applied.length;
 

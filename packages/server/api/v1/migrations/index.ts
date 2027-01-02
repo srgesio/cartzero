@@ -29,3 +29,10 @@ export const applyMigrations = async () => {
     });
   }
 };
+
+const migrations = {
+  getMigrations,
+  applyMigrations,
+};
+
+export default migrations;

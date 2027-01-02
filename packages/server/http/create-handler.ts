@@ -1,6 +1,6 @@
 import { handleGenericError } from "./handle-errors";
 
-export const createHandler = <TArgs extends unknown[]>(
+const createHandler = <TArgs extends unknown[]>(
   handler: (request: Request, ...args: TArgs) => Response | Promise<Response>,
 ) => {
   return async (request: Request, ...args: TArgs) => {
@@ -11,3 +11,5 @@ export const createHandler = <TArgs extends unknown[]>(
     }
   };
 };
+
+export default createHandler;

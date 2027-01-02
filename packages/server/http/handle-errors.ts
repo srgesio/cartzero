@@ -24,3 +24,9 @@ export const handleGenericError = (error: unknown): Response => {
   console.error(errorObject);
   return Response.json(errorObject, { status: errorObject.statusCode });
 };
+
+const handleError = {
+  handleGenericError,
+};
+
+export default handleError;

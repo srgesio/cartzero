@@ -6,6 +6,8 @@ import {
   runPendingMigrations,
 } from "../../../../utils";
 
+import { users, password } from "@cartzero/server";
+
 const baseUrl = process.env.CARTZERO_ADMIN_URL || "http://localhost:3001";
 
 beforeAll(async () => {
@@ -36,7 +38,7 @@ describe("POST /api/v1/users", () => {
         id: responseBody.id,
         username: "gesiomoura",
         email: "teste@gmail.com",
-        password: "12345",
+        password: responseBody.password,
         createdAt: responseBody.createdAt,
         updatedAt: responseBody.updatedAt,
       });
@@ -44,6 +46,20 @@ describe("POST /api/v1/users", () => {
       expect(uuidValidate(responseBody.id)).toBeTruthy();
       expect(Date.parse(responseBody.createdAt)).not.toBeNaN();
       expect(Date.parse(responseBody.updatedAt)).not.toBeNaN();
+
+      const foundUser = await users.findUserByUsername(responseBody.username);
+
+      const isPasswordMatch = await password.compare(
+        "12345",
+        foundUser.password,
+      );
+      expect(isPasswordMatch).toBeTruthy();
+
+      const isPasswordMismatch = await password.compare(
+        "123456",
+        foundUser.password,
+      );
+      expect(isPasswordMismatch).toBeFalsy();
     });
 
     test("With duplicated 'email'", async () => {
@@ -66,7 +82,7 @@ describe("POST /api/v1/users", () => {
         id: firstResponseBody.id,
         username: "firstduplicatedemail",
         email: "duplicatedemail@gmail.com",
-        password: "12345",
+        password: firstResponseBody.password,
         createdAt: firstResponseBody.createdAt,
         updatedAt: firstResponseBody.updatedAt,
       });
@@ -88,7 +104,7 @@ describe("POST /api/v1/users", () => {
 
       expect(secondResponseBody).toEqual({
         message: "Email informado já está sendo utilizado",
-        action: "Utilize outro Email para realizar o cadastro",
+        action: "Utilize outro Email para realizar esta operação.",
         name: "ValidationError",
         statusCode: 400,
       });
@@ -114,7 +130,7 @@ describe("POST /api/v1/users", () => {
         id: firstResponseBody.id,
         username: "duplicatedusername",
         email: "firstduplicatedusername@gmail.com",
-        password: "12345",
+        password: firstResponseBody.password,
         createdAt: firstResponseBody.createdAt,
         updatedAt: firstResponseBody.updatedAt,
       });
@@ -136,7 +152,7 @@ describe("POST /api/v1/users", () => {
 
       expect(secondResponseBody).toEqual({
         message: "Username informado já está sendo utilizado",
-        action: "Utilize outro Username para realizar o cadastro",
+        action: "Utilize outro Username para realizar esta operação.",
         name: "ValidationError",
         statusCode: 400,
       });
