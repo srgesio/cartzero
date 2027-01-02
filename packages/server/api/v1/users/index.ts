@@ -6,15 +6,22 @@ import { ValidationError, NotFoundError } from "@cartzero/lib";
 import password from "./password";
 const { db } = connection;
 
-type UserCreateInputValues = {
+type UserInputValues = {
   username: string;
   email: string;
   password: string;
 };
 
-export async function createUser(
-  userInputValuesUnmodified: UserCreateInputValues,
-) {
+type User = {
+  id: string;
+  username: string;
+  email: string;
+  password: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export async function createUser(userInputValuesUnmodified: UserInputValues) {
   await validateUniqueEmail(userInputValuesUnmodified.email);
   await validateUniqueUsername(userInputValuesUnmodified.username);
   const userInputValues = await convertUserToHashedPassword(
@@ -23,68 +30,14 @@ export async function createUser(
 
   const userCreated = await runInsertUserQuery(userInputValues);
 
-  async function runInsertUserQuery(inputValues: UserCreateInputValues) {
-    const usersInsert = await db
-      .insert(usersTable)
-      .values({
-        ...inputValues,
-      })
-      .returning();
-
-    return usersInsert[0];
-  }
-  async function validateUniqueEmail(
-    emailInput: UserCreateInputValues["email"],
-  ) {
-    const result = await db
-      .select({
-        email: lower(usersTable.email),
-      })
-      .from(usersTable)
-      .where(eq(lower(usersTable.email), emailInput.toLowerCase()));
-
-    if (result.length > 0) {
-      throw new ValidationError({
-        message: "Email informado já está sendo utilizado",
-        action: "Utilize outro Email para realizar o cadastro",
-      });
-    }
-  }
-  async function validateUniqueUsername(
-    usernameInput: UserCreateInputValues["username"],
-  ) {
-    const result = await db
-      .select({
-        username: lower(usersTable.username),
-      })
-      .from(usersTable)
-      .where(eq(lower(usersTable.username), usernameInput.toLowerCase()));
-
-    if (result.length > 0) {
-      throw new ValidationError({
-        message: "Username informado já está sendo utilizado",
-        action: "Utilize outro Username para realizar o cadastro",
-      });
-    }
-  }
-  async function convertUserToHashedPassword(
-    userCreateInputValuesUnmodified: UserCreateInputValues,
-  ) {
-    const userInputValues = userCreateInputValuesUnmodified;
-    userInputValues.password = await password.hash(
-      userCreateInputValuesUnmodified.password,
-    );
-    return userInputValues;
-  }
-
   return userCreated;
 }
 
 export async function findUserByUsername(
-  usernameInput: UserCreateInputValues["username"],
+  usernameInput: UserInputValues["username"],
 ) {
   async function runSelectUserByUsernameQuery(
-    username: UserCreateInputValues["username"],
+    username: UserInputValues["username"],
   ) {
     const result = await db
       .select()
@@ -103,6 +56,108 @@ export async function findUserByUsername(
   return await runSelectUserByUsernameQuery(usernameInput);
 }
 
+export async function updateUser(
+  username: UserInputValues["username"],
+  userInputValues: Partial<UserInputValues>,
+) {
+  const userFound = await findUserByUsername(username);
+
+  if (!userFound) {
+    return null;
+  }
+
+  if (
+    userInputValues.username &&
+    username.toLowerCase() !== userInputValues.username?.toLowerCase()
+  ) {
+    await validateUniqueUsername(userInputValues.username);
+  }
+
+  if (userInputValues.email && userInputValues.email !== userFound.email) {
+    await validateUniqueEmail(userInputValues.email);
+  }
+
+  const userWithNewValues = {
+    ...userFound,
+    ...userInputValues,
+  };
+
+  if (userInputValues.password) {
+    userWithNewValues.password = (
+      await convertUserToHashedPassword(userWithNewValues)
+    ).password;
+  }
+
+  async function runUpdateUserQuery(userWithNewValues: User) {
+    const usersUpdate = await db
+      .update(usersTable)
+      .set({
+        username: userWithNewValues.username,
+        email: userWithNewValues.email,
+        password: userWithNewValues.password,
+        updatedAt: new Date(),
+      })
+      .where(eq(usersTable.id, userWithNewValues.id))
+      .returning();
+
+    return usersUpdate[0];
+  }
+  return await runUpdateUserQuery(userWithNewValues);
+}
+
+async function runInsertUserQuery(inputValues: UserInputValues) {
+  const usersInsert = await db
+    .insert(usersTable)
+    .values({
+      ...inputValues,
+    })
+    .returning();
+
+  return usersInsert[0];
+}
+async function validateUniqueUsername(
+  usernameInput: UserInputValues["username"],
+) {
+  const result = await db
+    .select({
+      username: lower(usersTable.username),
+    })
+    .from(usersTable)
+    .where(eq(lower(usersTable.username), usernameInput.toLowerCase()));
+
+  if (result.length > 0) {
+    throw new ValidationError({
+      message: "Username informado já está sendo utilizado",
+      action: "Utilize outro Username para realizar esta operação.",
+    });
+  }
+}
+async function validateUniqueEmail(emailInput: UserInputValues["email"]) {
+  const result = await db
+    .select({
+      email: lower(usersTable.email),
+    })
+    .from(usersTable)
+    .where(eq(lower(usersTable.email), emailInput.toLowerCase()));
+
+  if (result.length > 0) {
+    throw new ValidationError({
+      message: "Email informado já está sendo utilizado",
+      action: "Utilize outro Email para realizar esta operação.",
+    });
+  }
+}
+
+async function convertUserToHashedPassword(
+  userCreateInputValuesModified: UserInputValues,
+) {
+  const userInputValues = userCreateInputValuesModified;
+  userInputValues.password = await password.hash(
+    userCreateInputValuesModified.password,
+  );
+  return userInputValues;
+}
+
 function lower(value: AnyPgColumn): SQL {
   return sql`lower(${value})`;
 }
@@ -110,5 +165,6 @@ function lower(value: AnyPgColumn): SQL {
 const users = {
   findUserByUsername,
   createUser,
+  updateUser,
 };
 export default users;

@@ -104,7 +104,7 @@ describe("POST /api/v1/users", () => {
 
       expect(secondResponseBody).toEqual({
         message: "Email informado já está sendo utilizado",
-        action: "Utilize outro Email para realizar o cadastro",
+        action: "Utilize outro Email para realizar esta operação.",
         name: "ValidationError",
         statusCode: 400,
       });
@@ -152,7 +152,7 @@ describe("POST /api/v1/users", () => {
 
       expect(secondResponseBody).toEqual({
         message: "Username informado já está sendo utilizado",
-        action: "Utilize outro Username para realizar o cadastro",
+        action: "Utilize outro Username para realizar esta operação.",
         name: "ValidationError",
         statusCode: 400,
       });
