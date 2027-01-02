@@ -33,3 +33,9 @@ export async function getApiStatus() {
   };
   return Response.json({ ...apiStatusResponse }, { status: 200 });
 }
+
+const status = {
+  getApiStatus,
+};
+
+export default status;
